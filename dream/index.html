@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d1b29"><meta name="description" content="A walkable island in a dreamlike flooded Lauterbrunnen valley, for Quest headsets and browsers.">
+<title>Loud Springs</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23293146'/><path d='M3 24 12 9l5 8 4-6 8 13z' fill='%23f0c9d2'/></svg>">
+<style>
+:root{--ink:#fdf3df;--dim:#f3e8d6;--glow:#ffd0b0;--night:#1d1b29}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:400 17px/1.5 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+canvas{display:block;opacity:0;transition:opacity 1.6s}.ready canvas{opacity:1}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(20px,5vw,64px);padding-bottom:max(clamp(20px,5vw,56px),env(safe-area-inset-bottom));background:linear-gradient(to top,#1b1420eb,#1b1420a6 40%,#1b142040 64%,transparent 82%);transition:opacity .7s,visibility .7s;pointer-events:none}
+#start>*{pointer-events:auto;max-width:600px}
+h1{font:500 clamp(46px,9vw,92px)/.98 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;text-shadow:0 2px 30px #1b142080}
+p{margin:0 0 22px;color:var(--dim);max-width:44ch;text-shadow:0 1px 12px #1b1420b3}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;color:inherit;border:0;border-radius:999px;min-height:46px;padding:0 22px;background:#fdf3df24;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,color .2s;white-space:nowrap}
+button:hover{background:#fdf3df3d}button:focus-visible{outline:2px solid var(--glow);outline-offset:3px}button:disabled{opacity:.6;cursor:default}
+.go{background:var(--glow);color:#2a1a10;font-weight:600;padding:0 28px}.go:hover{background:#ffddab}
+#vr{display:none}.canvr #vr{display:inline-block}.canvr #walk{background:#fdf3df24;color:inherit;font-weight:400}
+#start .row,#start .tip{opacity:0;transition:opacity .8s .3s}.ready #start .row,.ready #start .tip{opacity:1}
+.tip{font-size:15px;margin:18px 0 0}.tip b{color:var(--ink);font-weight:600}.touch .keys,body:not(.touch) .taps{display:none}
+#bar{height:2px;width:220px;background:#fdf3df33;margin-bottom:22px;transition:opacity .6s}#bar i{display:block;height:100%;background:var(--glow);transform:scaleX(0);transform-origin:0 0;transition:transform .5s}.ready #bar{opacity:0}
+#hud{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));display:flex;gap:6px;opacity:0;visibility:hidden;transition:opacity .6s}
+#hud button{min-height:44px;padding:0 16px;font-size:15px;background:#1b142066}#hud button[aria-pressed=true]{background:#fdf3dfd9;color:#2a1a10}
+.in #start{opacity:0;visibility:hidden}.in #start>*{pointer-events:none}.in #hud{opacity:1;visibility:visible}
+#stick{position:fixed;left:0;top:0;width:96px;height:96px;border-radius:50%;background:#fdf3df1f;pointer-events:none}#stick i{position:absolute;inset:26px;border-radius:50%;background:#fdf3df66}#stick[hidden]{display:none}
+#stats{position:fixed;left:16px;top:16px;font-size:13px;font-variant-numeric:tabular-nums;background:#1b142099;padding:4px 10px;border-radius:6px}#stats[hidden]{display:none}
+@media (max-width:560px){#hud button{padding:0 12px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.vrk{display:none}.canvr .vrk{display:block}.canvr .keys{display:none}.cred{font-size:12.5px;margin:14px 0 0;color:#e6dcd8d9;max-width:60ch}
+</style>
+</head>
+<body>
+<main id="start"><h1>Loud Springs</h1><p>The cliffs of Lauterbrunnen, flooded to a fjord, with a few laws of nature switched off. Walk the island, then climb the floating stones.</p><div id="bar"><i></i></div><div class="row"><button class="go" id="vr">Enter in VR</button><button class="go" id="walk">Walk in</button></div><p class="tip keys"><b>W A S D</b> to walk, <b>mouse</b> to look, <b>Shift</b> to run, <b>Space</b> to float, <b>H</b> to go back to the start.</p><p class="tip taps">Left thumb to walk, right thumb to look around.</p><p class="tip vrk">Left stick walks, right stick turns, push it forward to jump to a spot. <b>B</b> goes back to the start, click the right stick for the frame rate.</p><p class="tip" id="note" role="status"></p><p class="cred">Source: Federal Office of Topography swisstopo (terrain and aerial photo). Rocks, plants and sky: Poly Haven. Moon: NASA.</p></main>
+<nav id="hud" aria-label="Music"><button id="music" aria-pressed="true">Music</button></nav>
+<div id="stick" hidden><i></i></div><div id="stats" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
