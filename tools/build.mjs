@@ -1,0 +1,1 @@
+import { build } from 'esbuild'; const r = await build({ entryPoints: ['src/main.js'], bundle: true, format: 'esm', minify: !process.env.DEV, outfile: 'public/app.js', target: 'es2022', logLevel: 'warning', metafile: true }); console.log('app.js', (Object.values(r.metafile.outputs)[0].bytes / 1024 | 0) + ' KB');

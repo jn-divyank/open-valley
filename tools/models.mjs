@@ -1,0 +1,11 @@
+// Simplifies CC0 rocks and furniture into light meshes. usage: node tools/models.mjs <ph> <work>
+import fs from 'node:fs'; import * as THREE from 'three'; import { load, simplify, tris, bbox, apply } from './gl.mjs';
+const [D, OUT] = process.argv.slice(2), out = {};
+const L = { rock_moss_set_01: [260, 'each'], rock_moss_set_02: [200, 'each'], namaqualand_cliff_01: [1500], boulder_01: [420], fern_02: [260, 'each'], tree_stump_01: [500],
+  ArmChair_01: [2600], sofa_03: [4200], Rockingchair_01: [3400], chinese_tea_table: [1400], wooden_bookshelf_worn: [900], book_encyclopedia_set_01: [1900], Lantern_01: [2200], wooden_lantern_01: [900], potted_plant_02: [3200], potted_plant_04: [1800], throw_pillows_01: [1500], vintage_grandfather_clock_01: [3000], Chandelier_01: [3600], wine_barrel_01: [1200], wicker_basket_01: [1600], wooden_picnic_table: [1300], painted_wooden_bench: [500], street_lamp_01: [1500], stone_fire_pit: [1100], wooden_bucket_01: [1100], round_wooden_table_01: [1500], standing_picture_frame_01: [500], fancy_picture_frame_01: [500], brass_pot_01: [900], jug_01: [900] };
+for (const [name, [T, each]] of Object.entries(L)) {
+  let ps = load(D, name).filter((p) => !/glass/.test(p.mat)); const total = ps.reduce((s, p) => s + tris(p), 0), res = [];
+  for (const p of ps) { const mat = each ? new THREE.Matrix4() : p.matrix, t = each ? T : Math.max(24, Math.round(T * Math.pow(tris(p) / total, 0.8) / ps.reduce((s, q) => s + Math.pow(tris(q) / total, 0.8), 0))); let m = tris(p) > t ? simplify(p, t, { sloppy: /rock|cliff|boulder|dirt|stump|pit/.test(name + p.node), uvw: 0.5 }) : p; m = apply(m, mat); res.push({ node: p.node, img: p.img, mat: p.mat, tri: tris(m), pos: [...m.pos].map((x) => +x.toFixed(4)), nor: [...m.nor].map((x) => +x.toFixed(2)), uv: [...m.uv].map((x) => +x.toFixed(4)), idx: [...m.idx] }); }
+  const [a, b] = bbox(res.flatMap((r) => r.pos)); out[name] = res; console.log(name.padEnd(30), 'tris', res.reduce((s, r) => s + r.tri, 0), 'of', total, 'size', b.map((v, i) => (v - a[i]).toFixed(2)).join(' x '), 'min', a.map((v) => v.toFixed(2)).join(','), 'imgs', [...new Set(res.map((r) => r.img?.split('/').pop()))].length);
+}
+fs.writeFileSync(OUT + '/models.json', JSON.stringify(out));
