@@ -4,6 +4,8 @@ An alpine lake valley at the end of spring that you can walk through in a Meta Q
 
 **Open it:** https://jn-divyank.github.io/open-valley/ (in the Quest browser, press Enter in VR)
 
+**Second valley, a test:** [Loud Springs](https://jn-divyank.github.io/open-valley/dream/). The cliffs of Lauterbrunnen flooded to a fjord, with floating islands, waterfalls and a huge moon. The far scenery is rendered once, offline, from the real terrain; only the island you walk on is drawn live. How it is made: [tools/dream/README.md](tools/dream/README.md).
+
 It is a plain static website (WebGL and WebXR, built with three.js). It needs HTTPS for VR, and no server.
 
 ## Controls
@@ -47,4 +49,4 @@ The models, textures and baked light in `public/assets` come from the scripts in
 
 ## Credits
 
-Models, textures and skies are from [Poly Haven](https://polyhaven.com) (CC0). Sound is generated in the browser. Built with [three.js](https://threejs.org) (MIT). Textures are unpacked by the [Basis Universal](https://github.com/BinomialLLC/basis_universal) transcoder (Apache 2.0).
+Models, textures and skies are from [Poly Haven](https://polyhaven.com) (CC0). Loud Springs uses terrain and aerial photos: Source: Federal Office of Topography swisstopo; its moon is from NASA's CGI Moon Kit. Sound is generated in the browser. Built with [three.js](https://threejs.org) (MIT). Textures are unpacked by the [Basis Universal](https://github.com/BinomialLLC/basis_universal) transcoder (Apache 2.0).

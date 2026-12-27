@@ -1,0 +1,23 @@
+// Light baker: sky + far valley + sun + one bounce, for points on the near island. usage: bake soup.bin env.bin q.bin out.bin rays sunrays
+#include <embree4/rtcore.h>
+#include <cstdio>
+#include <cstdlib>
+#include <cmath>
+#include <vector>
+#include <cstdint>
+using namespace std; typedef uint32_t u32; struct V{float x,y,z;}; static V operator+(V a,V b){return{a.x+b.x,a.y+b.y,a.z+b.z};} static V operator*(V a,float s){return{a.x*s,a.y*s,a.z*s};} static float dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;} static V cr(V a,V b){return{a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};} static V nz(V a){return a*(1/sqrtf(dot(a,a)+1e-20f));}
+static vector<uint8_t> A; static vector<float> E; static int EW,EH; static const float SA=48*M_PI/180,SE=28*M_PI/180; static const V SUN={sinf(SA)*cosf(SE),sinf(SE),-cosf(SA)*cosf(SE)}; static const float SC[3]={4.8f/(float)M_PI,4.8f*.76f/(float)M_PI,4.8f*.5f/(float)M_PI};
+struct Rng{uint64_t s; float operator()(){s=s*6364136223846793005ull+1442695040888963407ull; return ((s>>33)&0xffffff)/16777216.f;}};
+struct Args{RTCRayQueryContext c; Rng*r;};
+static void filt(const RTCFilterFunctionNArguments*a){ if(a->valid[0]!=-1)return; u32 p=RTCHitN_primID(a->hit,a->N,0); uint8_t o=A[p*4+3]; if(o==255)return; Args*x=(Args*)a->context; if((*x->r)()*255>o)a->valid[0]=0; }
+static V env(V d){ float az=atan2f(d.x,-d.z)/(2*M_PI); az-=floorf(az); float el=asinf(max(-1.f,min(1.f,d.y)))/M_PI+.5f; int x=min(EW-1,(int)(az*EW)),y=min(EH-1,(int)(el*EH)); const float*e=&E[(y*EW+x)*3]; return{e[0],e[1],e[2]}; }
+int main(int c,char**v){ FILE*f=fopen(v[1],"rb"); u32 n[2]; if(fread(n,4,2,f)!=2)return 1; RTCDevice D=rtcNewDevice("threads=2"); RTCScene S=rtcNewScene(D); RTCGeometry g=rtcNewGeometry(D,RTC_GEOMETRY_TYPE_TRIANGLE); float*P=(float*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_VERTEX,0,RTC_FORMAT_FLOAT3,12,n[0]); u32*T=(u32*)rtcSetNewGeometryBuffer(g,RTC_BUFFER_TYPE_INDEX,0,RTC_FORMAT_UINT3,12,n[1]); A.resize(n[1]*4); size_t k=fread(P,12,n[0],f)+fread(T,12,n[1],f)+fread(A.data(),4,n[1],f); fclose(f); if(k!=(size_t)n[0]+2*(size_t)n[1])return 2; rtcSetGeometryIntersectFilterFunction(g,filt); rtcSetGeometryOccludedFilterFunction(g,filt); rtcCommitGeometry(g); rtcAttachGeometry(S,g); rtcCommitScene(S);
+ f=fopen(v[2],"rb"); int w[2]; k=fread(w,4,2,f); EW=w[0];EH=w[1]; E.resize(EW*EH*3); k=fread(E.data(),4,E.size(),f); fclose(f); f=fopen(v[3],"rb"); fseek(f,0,SEEK_END); long N=ftell(f)/24; rewind(f); vector<float> Q(N*6),O(N*4); k=fread(Q.data(),4,N*6,f); fclose(f); int R=atoi(v[5]),RS=atoi(v[6]);
+ #pragma omp parallel for schedule(dynamic,2048) num_threads(2)
+ for(long i=0;i<N;i++){ Rng r{(uint64_t)i*7919+13}; for(int q=0;q<4;q++)r(); Args x; rtcInitRayQueryContext(&x.c); x.r=&r; V p={Q[i*6],Q[i*6+1],Q[i*6+2]},nn=nz({Q[i*6+3],Q[i*6+4],Q[i*6+5]}); V t=nz(fabsf(nn.y)<.9f?cr(nn,{0,1,0}):cr(nn,{1,0,0})),b=cr(nn,t); V st=nz(cr(SUN,{0,1,0})),sb=cr(SUN,st);
+  auto occ=[&](V o,V d,float far){ RTCRay y; y.org_x=o.x;y.org_y=o.y;y.org_z=o.z;y.dir_x=d.x;y.dir_y=d.y;y.dir_z=d.z;y.tnear=.012f;y.tfar=far;y.mask=-1;y.flags=0;y.time=0; RTCOccludedArguments a; rtcInitOccludedArguments(&a); a.context=&x.c; rtcOccluded1(S,&y,&a); return y.tfar<0; };
+  float s=0; for(int q=0;q<RS;q++){ float a=(q+r())*2.39996f,m=sqrtf((q+.5f)/RS)*.014f; if(!occ(p,nz(SUN+st*(cosf(a)*m)+sb*(sinf(a)*m)),1e4f))s++; } s/=max(1,RS);
+  float L[3]={0,0,0}; float j0=r(),j1=r(); for(int q=0;q<R;q++){ float u=(q+j0)/R,a=(q*.61803399f+j1)*2*M_PI,m=sqrtf(u),z=sqrtf(max(0.f,1-u)); V d=nz(t*(cosf(a)*m)+b*(sinf(a)*m)+nn*z); RTCRayHit h; h.ray.org_x=p.x;h.ray.org_y=p.y;h.ray.org_z=p.z;h.ray.dir_x=d.x;h.ray.dir_y=d.y;h.ray.dir_z=d.z;h.ray.tnear=.012f;h.ray.tfar=1e4f;h.ray.mask=-1;h.ray.flags=0;h.ray.time=0;h.hit.geomID=-1;h.hit.instID[0]=-1; RTCIntersectArguments ia; rtcInitIntersectArguments(&ia); ia.context=&x.c; rtcIntersect1(S,&h,&ia);
+   if(h.hit.geomID==RTC_INVALID_GEOMETRY_ID){ V e=env(d); L[0]+=e.x;L[1]+=e.y;L[2]+=e.z; continue; } const uint8_t*al=&A[h.hit.primID*4]; V hn=nz({h.hit.Ng_x,h.hit.Ng_y,h.hit.Ng_z}); if(dot(hn,d)>0)hn=hn*-1; V hp=p+d*h.ray.tfar+hn*.01f; float sl=0,nl=dot(hn,SUN); if(al[3]<255)nl=fabsf(nl)*.6f+.15f; if(nl>0&&!occ(hp,SUN,1e4f))sl=nl; V up=env({.3f*hn.x,.8f,.3f*hn.z}); float am=.35f+.3f*hn.y; float ec[3]={up.x,up.y,up.z}; for(int k=0;k<3;k++){ float a0=al[k]/255.f; L[k]+=a0*(SC[k]*sl+ec[k]*am); } }
+  for(int k=0;k<3;k++)O[i*4+k]=L[k]/R; O[i*4+3]=s; }
+ f=fopen(v[4],"wb"); fwrite(O.data(),16,N,f); fclose(f); double m[4]={0,0,0,0}; for(long i=0;i<N;i++)for(int k=0;k<4;k++)m[k]+=O[i*4+k]; printf("%s points %ld mean sky %.3f %.3f %.3f sun %.3f\n",v[3],N,m[0]/N,m[1]/N,m[2]/N,m[3]/N); }
