@@ -1,10 +1,16 @@
 # Open Valley
 
+## ▶ [Enter Loud Springs](https://jn-divyank.github.io/open-valley/dream/)
+
+## ▶ [Enter Open Valley](https://jn-divyank.github.io/open-valley/)
+
+On a Quest, open one of these in the headset's browser and press **Enter in VR**. No login needed.
+
+---
+
 An alpine lake valley at the end of spring that you can walk through in a Meta Quest headset, or on a computer or phone. You start on the porch of a timber lodge. Everything you can see from there (meadow, pier, island, fir forest, hamlet, waterfall, hilltop oak) is a place you can walk to. There are three times of day: evening, morning and night.
 
-**Open it:** https://jn-divyank.github.io/open-valley/ (in the Quest browser, press Enter in VR)
-
-**Second valley, a test:** [Loud Springs](https://jn-divyank.github.io/open-valley/dream/). The cliffs of Lauterbrunnen flooded to a fjord, with floating islands, waterfalls and a huge moon. The far scenery is rendered once, offline, from the real terrain; only the island you walk on is drawn live. How it is made: [tools/dream/README.md](tools/dream/README.md).
+**Second valley, a test:** Loud Springs. The cliffs of Lauterbrunnen flooded to a fjord, with floating islands, waterfalls and a huge moon. The far scenery is rendered once, offline, from the real terrain; only the island you walk on is drawn live. How it is made: [tools/dream/README.md](tools/dream/README.md).
 
 It is a plain static website (WebGL and WebXR, built with three.js). It needs HTTPS for VR, and no server.
 
